@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Növbəm: онлайн-запись для барбершопов и салонов
 
-## Getting Started
+Первая версия. Клиент открывает ссылку салона, выбирает услугу, мастера и время и записывается без звонка. Салон видит записи в календаре, мастера сами ведут свой график.
 
-First, run the development server:
+Интерфейс на азербайджанском и русском (`/az/...`, `/ru/...`). Время хранится в UTC и показывается по часовому поясу салона (по умолчанию Asia/Baku).
+
+## Что уже есть
+
+- **Страница записи салона** `/{az|ru}/s/{slug}`: услуга → мастер или «любой свободный» → день и время → имя и телефон. Свободное время считается по графику мастера, его выходным и уже занятым записям, шаг 15 минут.
+- **Ссылка клиента** `/{az|ru}/b/{token}`: посмотреть, отменить или перенести запись.
+- **Кабинет салона** `/{az|ru}/dashboard`: календарь на день и неделю, карточка записи (пришёл, не пришёл, отменить, перенести, ссылка WhatsApp с подтверждением), ручная запись по звонку, клиенты с историей и заметками, статистика за неделю, настройки (салон, услуги и цены, мастера, входы для мастеров).
+- **График**: у каждого мастера свой недельный график (до двух интервалов в день, второй для перерыва) и выходные/отпуск. Владелец меняет график любого мастера, мастер со своим входом меняет только свой и видит только свои записи.
+- **Защита от двойной записи** на уровне базы: ограничение `bookings_no_overlap` не даёт записать два пересекающихся визита к одному мастеру, даже если два клиента нажали одновременно.
+- **Уведомления**: очередь сообщений в таблице `notifications` (подтверждение, напоминания за 24 и 2 часа, отмена, перенос, сообщение мастеру). Сейчас канал `log` печатает сообщения в лог сервера. Канал WhatsApp подключается позже одним модулем, см. ниже.
+- **Список салонов для владельца платформы** `/{az|ru}/dashboard/admin`: статус подписки, пробный период, «оплачено до» (оплата пока вручную). Доступ только для адресов из `ADMIN_EMAILS`.
+
+## Запуск на своём компьютере
+
+Нужны Node.js 20+ и PostgreSQL 14+ (расширение `btree_gist` входит в стандартную поставку).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local        # поправьте DATABASE_URL, CRON_SECRET, ADMIN_EMAILS
+createdb salon
+npm run db:migrate
+npm run db:seed                   # примерный салон «numune» (данные помечены как пример)
+npm run dev                       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Примерные входы после `db:seed` (только для локальной проверки): владелец `owner@example.com`, мастер `usta1@example.com`, пароль `salon12345`. Страница записи примерного салона: http://localhost:3000/az/s/numune
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Новый салон регистрируется на `/az/register`, после этого открываются настройки, где добавляются услуги, мастера и график.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Тесты
 
-## Learn More
+```bash
+createdb salon_test               # отдельная база, тесты её очищают
+npm test                          # все тесты
+npm run test:unit                 # расчёт свободного времени, телефоны, часовые пояса
+npm run test:integration          # запись, двойная запись, отмена, перенос, уведомления
+npm run typecheck && npm run lint
+```
 
-To learn more about Next.js, take a look at the following resources:
+Адрес тестовой базы можно задать в `TEST_DATABASE_URL`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Уведомления
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Отправку запускает задача по расписанию раз в 1–5 минут:
 
-## Deploy on Vercel
+```bash
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://ваш-адрес/api/cron/notifications
+# или на сервере:
+npm run notify:run
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Канал выбирается переменной `NOTIFY_CHANNEL`. Код каналов в `src/lib/notifications/channels/`: чтобы подключить WhatsApp Cloud API, нужно добавить класс с интерфейсом `NotificationChannel` (`src/lib/notifications/types.ts`) и вернуть его в `channels/index.ts`. Тексты сообщений на двух языках в `src/lib/notifications/templates.ts`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Для WhatsApp Cloud API понадобятся бизнес-аккаунт Meta, номер телефона и одобренные шаблоны сообщений. Пока этого нет, в карточке записи есть кнопка, которая открывает WhatsApp с готовым текстом подтверждения для ручной отправки.
+
+## Где что менять
+
+- Название продукта: `src/config/brand.ts` (или переменная `NEXT_PUBLIC_BRAND_NAME`).
+- Значения по умолчанию для нового салона (часовой пояс, шаг, горизонт записи): там же, `SALON_DEFAULTS`.
+- Тексты интерфейса: `messages/az.json`, `messages/ru.json`.
+- Схема базы: `src/db/schema.ts`, миграции в `drizzle/` (`npm run db:generate` после изменения схемы).
+- Расчёт свободного времени: `src/lib/slots.ts`, запись/отмена/перенос: `src/lib/booking.ts`.
+
+## Выкладка в интернет (ещё не сделана)
+
+Нужно: репозиторий (например, GitHub), хостинг для Next.js (например, Vercel или свой сервер), управляемый PostgreSQL (Supabase, Neon или свой), задача по расписанию для `/api/cron/notifications`, домен. Переменные окружения те же, что в `.env.example`; `APP_URL` должен быть настоящим адресом сайта, иначе ссылки в сообщениях клиентам будут вести не туда. Перед первым запуском выполнить `npm run db:migrate` на рабочей базе. Примерные данные (`db:seed`) на рабочую базу не загружать.

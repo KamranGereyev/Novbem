@@ -54,7 +54,7 @@ export function renderMessage(kind: TemplateKind, locale: Locale, data: Template
 }
 
 export function formatDateForMessage(instant: Date, zone: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", weekday: "long", timeZone: zone }).format(
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: zone }).format(
     instant,
   );
 }
