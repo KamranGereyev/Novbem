@@ -218,7 +218,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
                         <span className="font-semibold tabular-nums">{DateTime.fromJSDate(booking.startsAt, { zone: tz }).toFormat("HH:mm")}</span>
                         <span className="truncate">{client.name}</span>
                         {m.isOwner && ctx.masters.length > 1 && (
-                          <span className="ml-auto shrink-0 text-mute">{masterName.get(booking.masterId)?.split(" ")[0]}</span>
+                          <span className="ml-auto max-w-[45%] truncate text-mute">{masterName.get(booking.masterId)}</span>
                         )}
                       </Link>
                     </li>
