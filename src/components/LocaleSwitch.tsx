@@ -7,6 +7,7 @@ export function LocaleSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  if (routing.locales.length < 2) return null;
   const base = tone === "dark" ? "text-white/70 hover:text-white" : "text-mute hover:text-ink";
   const active = tone === "dark" ? "text-white" : "text-ink";
   return (

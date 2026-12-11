@@ -9,7 +9,7 @@ import { formatDay } from "@/lib/client-dates";
 
 const PX_PER_MIN = 1.1;
 
-type Search = Promise<{ date?: string; view?: string }>;
+type Search = Promise<{ date?: string; view?: string; master?: string }>;
 
 const statusStyle: Record<string, string> = {
   booked: "border-l-brass bg-brass-soft",
@@ -55,13 +55,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Link href={`/dashboard?view=${view}&date=${prev}`} className="btn-ghost min-h-10 px-3" aria-label={t("calendar.prev")}>
+        <Link href={`/dashboard?view=${view}&date=${prev}${sp.master ? `&master=${sp.master}` : ""}`} className="btn-ghost min-h-10 px-3" aria-label={t("calendar.prev")}>
           ‹
         </Link>
-        <Link href={`/dashboard?view=${view}&date=${today}`} className="btn-ghost min-h-10 px-3">
+        <Link href={`/dashboard?view=${view}&date=${today}${sp.master ? `&master=${sp.master}` : ""}`} className="btn-ghost min-h-10 px-3">
           {t("common.today")}
         </Link>
-        <Link href={`/dashboard?view=${view}&date=${next}`} className="btn-ghost min-h-10 px-3" aria-label={t("calendar.next")}>
+        <Link href={`/dashboard?view=${view}&date=${next}${sp.master ? `&master=${sp.master}` : ""}`} className="btn-ghost min-h-10 px-3" aria-label={t("calendar.next")}>
           ›
         </Link>
         <Link href={`/dashboard/bookings/new?date=${date}`} className="btn-primary ml-auto min-h-10">
@@ -88,6 +88,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
       return x.toISODate() === date ? x.hour * 60 + x.minute : x.toISODate()! < date ? 0 : 1440;
     };
     const dayHours = ctx.hours.filter((h) => h.weekday === weekday);
+    // On a phone only one master's column fits: tabs pick it, wider screens show all.
+    const shown = ctx.masters.find((x) => x.id === sp.master)?.id ?? ctx.masters[0].id;
     const active = ctx.bookings.filter((b) => b.booking.status !== "cancelled");
     const cancelled = ctx.bookings.filter((b) => b.booking.status === "cancelled");
     let startMin = Math.min(9 * 60, ...dayHours.map((h) => h.startMinute), ...active.map((b) => local(b.booking.startsAt)));
@@ -101,8 +103,26 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
     return (
       <>
         {active.length === 0 && <p className="mb-3 text-mute">{t("calendar.empty")}</p>}
+        {ctx.masters.length > 1 && (
+          <nav aria-label={t("schedule.masterSelect")} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 sm:hidden">
+            {ctx.masters.map((x) => {
+              const count = active.filter((b) => b.booking.masterId === x.id).length;
+              return (
+                <Link
+                  key={x.id}
+                  href={`/dashboard?view=day&date=${date}&master=${x.id}`}
+                  aria-current={x.id === shown ? "page" : undefined}
+                  className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm ${x.id === shown ? "border-ink bg-ink text-white" : "border-line bg-card"}`}
+                >
+                  {x.name}
+                  <span className={`tabular-nums ${x.id === shown ? "text-white/70" : "text-mute"}`}>{count}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         <div className="panel overflow-x-auto">
-          <div className="flex min-w-fit">
+          <div className="flex sm:min-w-fit">
             <div className="sticky left-0 z-10 w-12 shrink-0 border-r border-line bg-card">
               <div className="h-10 border-b border-line" />
               <div className="relative" style={{ height }}>
@@ -126,7 +146,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
               }
               if (cursor < endMin) gaps.push([cursor, endMin]);
               return (
-                <div key={master.id} className="min-w-[112px] flex-1 border-r border-line last:border-r-0">
+                <div key={master.id} className={`${master.id === shown ? "flex-1" : "hidden sm:block sm:flex-1"} min-w-0 border-r border-line last:border-r-0 sm:min-w-[112px]`}>
                   <div className="flex h-10 items-center justify-center border-b border-line px-2 text-sm font-semibold">
                     <span className="truncate">{master.name}</span>
                   </div>

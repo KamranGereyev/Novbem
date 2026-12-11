@@ -63,7 +63,7 @@ export default async function BookingDetailPage({
         ‹ {t("nav.calendar")}
       </Link>
       <div className="mt-2 flex items-start justify-between gap-3">
-        <h1 className="h-display text-2xl">{client.name}</h1>
+        <h1 className="h-display min-w-0 break-words text-2xl">{client.name}</h1>
         <span className={`mt-1 rounded-full px-2.5 py-1 text-sm font-medium ${statusTone[booking.status]}`}>
           {t(`status.${booking.status}`)}
         </span>

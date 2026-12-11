@@ -1,7 +1,8 @@
 import { defineRouting } from "next-intl/routing";
+import { ENABLED_LOCALES } from "@/config/brand";
 
 export const routing = defineRouting({
-  locales: ["az", "ru"],
+  locales: [...ENABLED_LOCALES],
   defaultLocale: "az",
   localePrefix: "always",
 });

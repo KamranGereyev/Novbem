@@ -77,22 +77,22 @@ export default async function SchedulePage({
           {[1, 2, 3, 4, 5, 6, 7].map((wd) => {
             const day = hours.filter((h) => h.weekday === wd);
             return (
-              <fieldset key={wd} className="grid grid-cols-[7.5rem_1fr] items-start gap-2 border-b border-line py-2 last:border-0 sm:grid-cols-[9rem_1fr]">
+              <fieldset key={wd} className="grid grid-cols-1 items-start gap-1.5 border-b border-line py-3 last:border-0 sm:grid-cols-[9rem_1fr] sm:gap-2 sm:py-2">
                 <legend className="sr-only">{t(`weekdays.${wd}`)}</legend>
-                <span aria-hidden className="pt-2.5 text-sm font-medium">
+                <span aria-hidden className="text-sm font-medium sm:pt-2.5">
                   {t(`weekdays.${wd}`)}
-                  {day.length === 0 && <span className="block text-xs font-normal text-mute">{t("schedule.dayOff")}</span>}
+                  {day.length === 0 && <span className="ml-2 text-xs font-normal text-mute sm:ml-0 sm:block">{t("schedule.dayOff")}</span>}
                 </span>
                 <div className="space-y-2">
                   {[0, 1].map((i) => (
-                    <div key={i} className="flex items-center gap-2">
+                    <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex">
                       <input
                         type="time"
                         step={300}
                         name={`d${wd}_${i}_from`}
                         defaultValue={day[i] ? hhmm(day[i].startMinute) : ""}
                         aria-label={`${t(`weekdays.${wd}`)} ${i + 1}: ${t("schedule.from")}`}
-                        className="field w-32"
+                        className="field sm:w-36"
                       />
                       <span className="text-mute">–</span>
                       <input
@@ -101,7 +101,7 @@ export default async function SchedulePage({
                         name={`d${wd}_${i}_to`}
                         defaultValue={day[i] ? hhmm(day[i].endMinute) : ""}
                         aria-label={`${t(`weekdays.${wd}`)} ${i + 1}: ${t("schedule.to")}`}
-                        className="field w-32"
+                        className="field sm:w-36"
                       />
                     </div>
                   ))}

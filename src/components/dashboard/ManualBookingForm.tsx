@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createManualBookingAction } from "@/actions/dashboard";
 import { formatClock } from "@/lib/client-dates";
+import { ENABLED_LOCALES } from "@/config/brand";
 
 type Opt = { id: string; name: string; serviceIds?: string[] };
 
@@ -99,13 +100,17 @@ export function ManualBookingForm({
           <label className="label" htmlFor="nb-phone">{t("newBooking.clientPhone")}</label>
           <input id="nb-phone" name="clientPhone" type="tel" inputMode="tel" className="field" defaultValue={defaults.clientPhone} placeholder="050 123 45 67" required />
         </div>
-        <div>
-          <label className="label" htmlFor="nb-lang">{t("common.language")}</label>
-          <select id="nb-lang" name="clientLocale" className="field" defaultValue="az">
-            <option value="az">Azərbaycanca</option>
-            <option value="ru">Русский</option>
-          </select>
-        </div>
+        {ENABLED_LOCALES.length > 1 ? (
+          <div>
+            <label className="label" htmlFor="nb-lang">{t("common.language")}</label>
+            <select id="nb-lang" name="clientLocale" className="field" defaultValue="az">
+              <option value="az">Azərbaycanca</option>
+              <option value="ru">Русский</option>
+            </select>
+          </div>
+        ) : (
+          <input type="hidden" name="clientLocale" value={ENABLED_LOCALES[0]} />
+        )}
         <div>
           <label className="label" htmlFor="nb-note">{t("newBooking.note")}</label>
           <input id="nb-note" name="note" className="field" maxLength={500} />

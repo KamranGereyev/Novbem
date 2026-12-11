@@ -28,10 +28,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 bg-ink text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
-          <span className="h-display truncate text-[17px]" title={BRAND.name}>
+          <span className="h-display min-w-0 flex-1 truncate text-[17px]" title={BRAND.name}>
             {m.salon.name}
           </span>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <CopyLink url={salonBookingUrl(m.salon.slug, locale)} label={t("bookingLink")} />
             <LocaleSwitch tone="dark" />
             <form action={logoutAction}>

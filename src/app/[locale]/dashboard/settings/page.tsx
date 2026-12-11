@@ -11,6 +11,9 @@ import {
   updateSalonAction,
 } from "@/actions/dashboard";
 import { FormError, FormNotice } from "@/components/AuthShell";
+import { ENABLED_LOCALES } from "@/config/brand";
+
+const SHOW_RU = (ENABLED_LOCALES as readonly string[]).includes("ru");
 
 export default async function SettingsPage({
   searchParams,
@@ -140,16 +143,20 @@ export default async function SettingsPage({
   function ServiceForm({ svc }: { svc?: (typeof data.services)[number] }) {
     const price = svc?.priceMinor != null ? String(svc.priceMinor / 100) : "";
     return (
-      <form action={saveServiceAction} className="grid grid-cols-2 gap-2 sm:grid-cols-[2fr_2fr_1fr_1fr_auto_auto] sm:items-end">
+      <form action={saveServiceAction} className={`grid grid-cols-2 gap-2 sm:items-end ${SHOW_RU ? "sm:grid-cols-[2fr_2fr_1fr_1fr_auto_auto]" : "sm:grid-cols-[3fr_1fr_1fr_auto_auto]"}`}>
         {svc && <input type="hidden" name="id" value={svc.id} />}
         <div className="col-span-2 sm:col-span-1">
           <label className="label text-xs">{t("settings.serviceNameAz")}</label>
           <input name="nameAz" defaultValue={svc?.nameAz} required maxLength={80} className="field" />
         </div>
-        <div className="col-span-2 sm:col-span-1">
-          <label className="label text-xs">{t("settings.serviceNameRu")}</label>
-          <input name="nameRu" defaultValue={svc?.nameRu} maxLength={80} className="field" />
-        </div>
+        {SHOW_RU ? (
+          <div className="col-span-2 sm:col-span-1">
+            <label className="label text-xs">{t("settings.serviceNameRu")}</label>
+            <input name="nameRu" defaultValue={svc?.nameRu} maxLength={80} className="field" />
+          </div>
+        ) : (
+          svc && <input type="hidden" name="nameRu" value={svc.nameRu} />
+        )}
         <div>
           <label className="label text-xs">{t("settings.duration")}</label>
           <input name="durationMinutes" type="number" min={5} max={600} step={5} defaultValue={svc?.durationMinutes ?? 30} required className="field" />

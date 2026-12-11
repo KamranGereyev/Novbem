@@ -9,6 +9,12 @@ export const BRAND = {
 } as const;
 
 /** Defaults for a newly created salon. Every value is editable in the salon settings. */
+/**
+ * Languages shown in the app. Russian texts stay in messages/ru.json:
+ * add "ru" here to bring the Russian version back.
+ */
+export const ENABLED_LOCALES = ["az"] as const;
+
 export const SALON_DEFAULTS = {
   timezone: "Asia/Baku",
   slotStepMinutes: 15,

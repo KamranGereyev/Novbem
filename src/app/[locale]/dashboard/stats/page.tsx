@@ -56,9 +56,27 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
             ))}
           </dl>
           {m.isOwner && rows.length > 0 && (
-            <section className="panel overflow-x-auto p-4">
+            <section className="panel p-4">
               <h2 className="mb-3 text-lg font-semibold">{t("byMaster")}</h2>
-              <table className="w-full min-w-[28rem] text-sm">
+              <ul className="divide-y divide-line sm:hidden">
+                {rows
+                  .slice()
+                  .sort((x: Row, y: Row) => y.total - x.total)
+                  .map((r) => (
+                    <li key={r.masterId} className="py-2.5">
+                      <p className="font-medium">{name(r.masterId)}</p>
+                      <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                        {KEYS.map((k) => (
+                          <div key={k} className="flex justify-between gap-1">
+                            <dt className="truncate text-mute">{t(k)}</dt>
+                            <dd className="tabular-nums">{r[k]}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </li>
+                  ))}
+              </ul>
+              <table className="hidden w-full text-sm sm:table">
                 <thead>
                   <tr className="text-left text-mute">
                     <th className="py-1.5 font-normal" />
